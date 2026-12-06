@@ -1,0 +1,148 @@
+================================================================
+EBU6470U 雷达小车 · 引脚级接线表 v2.0
+生成：2026-12-06
+依据：
+  NUCLEO-F446RE 排针：ST UM1724 Table 29（CN7/CN10）
+  RPLIDAR C1：Slamtec C1 用户手册（XH2.54-5P）
+  HC-04：广州汇承 HC-04 用户手册 V2.5（3.3V 供电）
+  GY-6500：模块 10 针定义（MPU-6500）
+  DRV8833：TI SLVSAR1（AIN1/AIN2/BIN1/BIN2、nSLEEP、VM、AOUT/BOUT）
+说明：v2 只写真引脚与真端子，不再用"正极/输入"这类笼统说法；
+      电池、保险丝、开关是无源两端件，官方没有"1 脚/2 脚"，
+      只有两个焊片，本文用"电池侧/开关侧"唯一标识。
+================================================================
+
+一、各器件真实引脚
+
+1. NUCLEO-F446RE（USB 朝上：CN7 左、CN10 右；每块 2×19，1 孔在 USB 端方焊盘）
+   CN7：1 PC10 / 2 PC11 / 3 PC12 / 4 PD2 / 5 VDD / 6 E5V / 7 BOOT0 / 8 GND /
+        9-11 NC / 12 IOREF / 13 PA13 / 14 RESET / 15 PA14 / 16 +3V3 /
+        17 PA15 / 18 +5V / 19 GND / 20 GND / 21 PB7 / 22 GND / 23 PC13 /
+        24 VIN / 25 PC14 / 26 NC / 27 PC15 / 28 PA0 / 29 PH0 / 30 PA1 /
+        31 PH1 / 32 PA4 / 33 VBAT / 34 PB0 / 35 PC2 / 36 PC1 / 37 PC3 / 38 PC0
+   CN10：1 PC9 / 2 PC8 / 3 PB8 / 4 PC6 / 5 PB9 / 6 PC5 / 7 AVDD / 8 U5V /
+         9 GND / 10 NC / 11 PA5 / 12 PA12 / 13 PA6 / 14 PA11 / 15 PA7 /
+         16 PB12 / 17 PB6 / 18 PB11 / 19 PC7 / 20 GND / 21 PA9 / 22 PB2 /
+         23 PA8 / 24 PB1 / 25 PB10 / 26 PB15 / 27 PB4 / 28 PB14 /
+         29 PB5 / 30 PB13 / 31 PB3 / 32 AGND / 33 PA10 / 34 PC4 /
+         35 PA2 / 36 NC / 37 PA3 / 38 NC
+
+2. RPLIDAR C1（本体 XH2.54-5P 公座，从左到右）
+   1 VCC  红线  4.8–5.2V
+   2 TX   黄线  3.3V TTL 输出（接 MCU RX）
+   3 RX   绿线  3.3V TTL 输入（接 MCU TX）
+   4 GND  黑线
+   5 MOTOCTL/NC  整车不用，悬空
+
+3. HC-04（官方裸模块 VCC = 3.3V，不是 5V）
+   裸模块 HC-04S：1 GND、2 VCC(3.3V)、3 TXD、4 RXD
+   裸模块 26 脚版：1 TXD、2 RXD、12 VCC(3.3V)、13 GND
+   若你的模块是带底板的 4 针排针（VCC/GND/TXD/RXD），VCC 按底板丝印；
+   底板没标就用 3.3V（3.3V 不会烧，5V 会烧裸模块）。
+   TXD 是 3.3V 输出，RXD 是 3.3V 输入（5V 器件需串电阻）。
+
+4. GY-6500（MPU-6500，10 针单排，丝印面朝上从左到右）
+   1 VCC      3–5V（板上 LDO，逻辑仍 3.3V；本文接 3.3V）
+   2 GND
+   3 SCL/SCLK
+   4 SDA/SDI
+   5 EDA      不接
+   6 ECL      不接
+   7 AD0/SDO  接 GND = 地址 0x68
+   8 INT      不接
+   9 NCS      不接（I2C 模式内部上拉；若通信异常再接 3.3V）
+   10 FSYNC   不接（悬空即可）
+
+5. OLED（SSD1306，4 针，按方焊盘为第 1 脚）
+   常见顺序：1 GND、2 VCC、3 SCL、4 SDA
+   也有 1 VCC、2 GND 的版本，接前看丝印，接反会烧。
+
+6. 电机驱动板（DRV8833 类，实物丝印 AIN1/AIN2/BIN1/BIN2）
+   AIN1/AIN2 = 右通道逻辑输入；BIN1/BIN2 = 左通道逻辑输入
+   nSLEEP 高电平使能（多数底板已上拉；若引出必须接 3.3V）
+   VM = 电机电源 2.7–10.8V（2S 电池可用；3S 满电 12.6V 超压，禁止）
+   GND、AOUT1/AOUT2（右电机）、BOUT1/BOUT2（左电机）
+   VCC/3V3（若引出）= 逻辑电源 3.3V
+   编码器端子：E1A/E1B/E2A/E2B、E1 5V/GND、E2 5V/GND
+
+7. 电源器件（两端件，无引脚号）
+   电池盒：红线 = 电池 +，黑线 = 电池 −（XT60 插头同样靠线色区分）
+   保险丝座（5×20）：A 焊片 = 电池侧，B 焊片 = 开关侧，不分正负
+   船型开关 KCD1-101（2 脚）：脚 1 = 进（保险丝 B），脚 2 = 出（VM）
+   若为 KCD1-102（3 脚带灯）：脚 2 = 公共进，脚 1 = 出，脚 3 悬空
+   5V 降压模块：IN+ / IN− / OUT+ / OUT−
+
+二、逐线表（W01–W50）
+
+W01 电池盒红线（XT60 +）        → 保险丝座 A 焊片
+W02 保险丝座 B 焊片             → 船型开关 脚 1
+W03 船型开关 脚 2               → 电机驱动板 VM 端子
+W04 电池盒黑线（XT60 −）        → 电机驱动板 GND 端子
+W05 电机驱动板 GND              → NUCLEO CN7 第 8 孔（GND）
+W06 电机驱动板 GND              → NUCLEO CN7 第 19 孔（GND）
+W07 船型开关 脚 2               → 5V 降压模块 IN+ 端子
+W08 电池盒黑线                  → 5V 降压模块 IN− 端子
+W09 5V 降压 OUT+                → NUCLEO CN7 第 6 孔（E5V）
+W10 5V 降压 OUT+                → C1 第 1 脚（VCC，红线）
+W11 NUCLEO CN7 第 16 孔（+3V3） → HC-04 VCC（裸模块 3.3V；底板按丝印）
+W12 5V 降压 OUT−                → 电机驱动板 GND
+W13 NUCLEO CN7 第 16 孔（+3V3） → GY-6500 第 1 脚（VCC）
+W14 NUCLEO CN7 第 16 孔（+3V3） → OLED 第 2 脚（VCC；若丝印相反则第 1 脚）
+W15 NUCLEO CN7 第 16 孔（+3V3） → 旋钮模块 第 1 脚（VCC）
+W16 电机驱动板 GND              → C1 第 4 脚（GND，黑线）
+W17 电机驱动板 GND              → HC-04 GND
+W18 电机驱动板 GND              → GY-6500 第 2 脚（GND）
+W19 电机驱动板 GND              → OLED 第 1 脚（GND）
+W20 电机驱动板 GND              → 旋钮模块 第 3 脚（GND）
+W21 电机驱动板 GND              → 急停按钮 B 端子
+W22 GY-6500 第 7 脚（AD0）      → GY-6500 第 2 脚（GND）
+W23 NUCLEO CN10 第 17 孔（PB6/D10） → 电机驱动板 AIN1（右轮 PWM）
+W24 NUCLEO CN7 第 21 孔（PB7）      → 电机驱动板 AIN2（右轮方向）
+W25 电机驱动板 AOUT1            → 右电机 M+ 端子
+W26 电机驱动板 AOUT2            → 右电机 M− 端子
+W27 5V 降压 OUT+                → 编码器 E1 的 5V 线
+W28 编码器 E1 的 GND 线          → 电机驱动板 GND
+W29 编码器 E1A                  → NUCLEO CN10 第 4 孔（PC6）
+W30 编码器 E1B                  → NUCLEO CN10 第 19 孔（PC7/D9）
+W31 NUCLEO CN10 第 13 孔（PA6/D12）→ 电机驱动板 BIN1（左轮 PWM）
+W32 NUCLEO CN10 第 29 孔（PB5/D4） → 电机驱动板 BIN2（左轮方向）
+W33 电机驱动板 BOUT1            → 左电机 M+ 端子
+W34 电机驱动板 BOUT2            → 左电机 M− 端子
+W35 5V 降压 OUT+                → 编码器 E2 的 5V 线
+W36 编码器 E2 的 GND 线          → 电机驱动板 GND
+W37 编码器 E2A                  → NUCLEO CN7 第 17 孔（PA15）
+W38 编码器 E2B                  → NUCLEO CN10 第 31 孔（PB3/D3）
+W39 NUCLEO CN10 第 21 孔（PA9/D8） → C1 第 3 脚（RX，绿线）
+W40 C1 第 2 脚（TX，黄线）       → NUCLEO CN10 第 33 孔（PA10/D2）
+W41 NUCLEO CN7 第 2 孔（PC11）   → HC-04 RXD
+W42 HC-04 TXD                   → NUCLEO CN10 第 25 孔（PB10/D6）
+W43 NUCLEO CN10 第 3 孔（PB8/D15）→ GY-6500 第 3 脚（SCL）+ OLED 第 3 脚（SCL）
+W44 NUCLEO CN10 第 5 孔（PB9/D14）→ GY-6500 第 4 脚（SDA）+ OLED 第 4 脚（SDA）
+W45 旋钮模块 第 2 脚（OUT）      → NUCLEO CN7 第 28 孔（PA0/A0）
+W46 急停按钮 A 端子              → NUCLEO CN7 第 30 孔（PA1/A1）
+W47 NUCLEO CN7 第 16 孔（+3V3）  → 电机驱动板 nSLEEP（若引出；未引出则板上已上拉）
+W48 NUCLEO CN7 第 16 孔（+3V3）  → 电机驱动板 VCC/3V3（若引出）
+W49 NUCLEO CN1（USB）           → PC（ST-Link VCP）
+W50 NUCLEO CN7 第 7 孔（BOOT0）  → NUCLEO CN7 第 8 孔（GND，通常不接）
+
+三、必须知道的四个电特性
+
+1. C1 的 VCC 必须 5V（4.8–5.2V），信号是 3.3V TTL，PA9/PA10 直接接。
+2. HC-04 裸模块 VCC 必须 3.3V；5V 会烧。底板带 LDO 的按底板丝印。
+3. DRV8833 的 VM 上限 10.8V：2S 电池（8.4V 满电）可用，3S（12.6V）禁止。
+4. PA0/PA1 不耐 5V：旋钮只能 3.3V 供电，急停按钮只接 GND。
+
+四、上电顺序
+
+1 断电：电池、USB 都断开；万用表测 VM–GND、5V–GND、3V3–GND 不短路。
+2 只插 USB（JP5=U5V）：3.3V=3.28–3.32V，5V=4.9–5.1V，OLED 显示 REAL DISARMED。
+3 拔 USB，车轮架空，JP5=E5V，接电池：先测降压 5.0V，再上电。
+4 看 imu≈100Hz、lid 增长；发 C 验编码器；发 F 0.30/1.0 标定。
+5 落地跑 T1/T2/T3。
+
+五、仍需按实物确认的两点
+
+1. 你的 HC-04 是裸模块还是带底板：看 VCC 旁边有没有 LDO/丝印 5V。
+2. 你的驱动板是否引出 nSLEEP/VCC：没引出就只接 AIN1/AIN2/BIN1/BIN2/VM/GND。
+
+================================================================

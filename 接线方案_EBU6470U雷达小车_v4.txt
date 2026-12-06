@@ -1,0 +1,187 @@
+================================================================
+EBU6470U 雷达小车 · 接线总表 v4.0（直观版）
+生成：2026-12-06
+依据：《03_Block4完整接线说明.md》+ 仓库固件 + UM1724
+用法：先看第一节"NUCLEO 孔位反查"，插线时照第二节"按器件"逐個接，
+      最后用第三节"全量线号表"点数量。
+================================================================
+
+
+第一节  NUCLEO 孔位反查（只列用到的孔）
+
+CN7（左排，USB 朝上，方焊盘为第 1 孔）
+  第 2 孔   PC11    ← HC-04 TXD
+  第 6 孔   E5V     ← 绿色供电板 5V
+  第 8 孔   GND     ← 绿色供电板 GND
+  第 16 孔  +3V3    → MPU6500 VCC、旋钮 VCC
+  第 17 孔  PA15    ← 编码器 E2A
+  第 19 孔  GND     ← 绿色供电板 GND
+  第 21 孔  PB7     → 驱动板 AIN2
+  第 28 孔  PA0     ← 旋钮 OUT
+  第 30 孔  PA1     ← 急停按钮 A
+
+CN10（右排）
+  第 3 孔   PB8     → MPU6500 SCL、OLED SCL
+  第 4 孔   PC6     ← 编码器 E1A
+  第 5 孔   PB9     → MPU6500 SDA、OLED SDA
+  第 13 孔  PA6     → 驱动板 BIN1
+  第 17 孔  PB6     → 驱动板 AIN1
+  第 19 孔  PC7     ← 编码器 E1B
+  第 21 孔  PA9     → C1 雷达 RX
+  第 25 孔  PB10    → HC-04 RXD
+  第 29 孔  PB5     → 驱动板 BIN2
+  第 31 孔  PB3     ← 编码器 E2B
+  第 33 孔  PA10    ← C1 雷达 TX
+
+CN6（Arduino 电源排针）
+  第 4 孔   +3V3    → OLED VCC（也可用第 2 孔 IOREF）
+  第 6 孔   GND     → OLED GND
+
+
+第二节  按器件接线（拿到一个模块，从上往下接）
+
+【1】绿色供电板
+  W01  电池输入插座   ← 原车电池输出插头
+  W02  电机电源输出   → 驱动板 VM
+  W03  5V 输出        → NUCLEO CN7 第 6 孔（E5V）
+  W04  5V 输出        → C1 第 1 脚（VIN）
+  W05  5V 输出        → 编码器 E1 VCC
+  W06  5V 输出        → 编码器 E2 VCC
+  W07  GND            → 驱动板 GND
+  W08  GND            → NUCLEO CN7 第 8 孔
+  W09  GND            → NUCLEO CN7 第 19 孔
+  W10  GND            → C1 第 4 脚（GND）
+  W11  GND            → 编码器 E1 GND
+  W12  GND            → 编码器 E2 GND
+  W13  GND            → HC-04 GND
+  W14  GND            → MPU6500 GND
+  W15  GND            → OLED GND
+  W16  GND            → 旋钮 GND
+  W17  GND            → 急停按钮 B
+
+【2】驱动板（右轮 A 通道 / 左轮 B 通道）
+  W21  AIN1   ← NUCLEO CN10 第 17 孔（PB6，PWM）
+  W22  AIN2   ← NUCLEO CN7 第 21 孔（PB7，方向）
+  W25  BIN1   ← NUCLEO CN10 第 13 孔（PA6，PWM）
+  W26  BIN2   ← NUCLEO CN10 第 29 孔（PB5，方向）
+  W02  VM     ← 绿色供电板电机输出
+  W07  GND    ← 绿色供电板 GND
+  W23  AOUT1  → 右电机 M+
+  W24  AOUT2  → 右电机 M−
+  W27  BOUT1  → 左电机 M+
+  W28  BOUT2  → 左电机 M−
+
+【3】C1 雷达（XH2.54-5P）
+  第 1 脚 VCC（红）  ← 绿色供电板 5V          W04
+  第 2 脚 TX（黄）   → NUCLEO CN10 第 33 孔 PA10  W34
+  第 3 脚 RX（绿）   ← NUCLEO CN10 第 21 孔 PA9   W33
+  第 4 脚 GND（黑）  → 绿色供电板 GND          W10
+  第 5 脚           不接
+
+【4】HC-04 蓝牙
+  VCC   ← 现有模块供电（裸模块必须 3.3V）
+  GND   → 绿色供电板 GND                      W13
+  TXD   → NUCLEO CN7 第 2 孔（PC11）          W35
+  RXD   ← NUCLEO CN10 第 25 孔（PB10）        W36
+
+【5】MPU6500（GY-6500，10 针）
+  第 1 脚 VCC    ← NUCLEO CN7 第 16 孔（+3V3）  W18
+  第 2 脚 GND    → 绿色供电板 GND              W14
+  第 3 脚 SCL    → NUCLEO CN10 第 3 孔（PB8）   W37
+  第 4 脚 SDA    → NUCLEO CN10 第 5 孔（PB9）   W38
+  第 5 脚 EDA    不接
+  第 6 脚 ECL    不接
+  第 7 脚 AD0    → 第 2 脚 GND（地址 0x68）
+  第 8 脚 INT    不接
+  第 9 脚 NCS    不接（I2C 模式）
+  第 10 脚 FSYNC 不接
+
+【6】OLED（4 针，按方焊盘为第 1 脚）
+  第 1 脚 GND    → NUCLEO CN6 第 6 孔或绿板 GND  W15
+  第 2 脚 VCC    ← NUCLEO CN6 第 4 孔（+3V3）    W19
+  第 3 脚 SCL    → NUCLEO CN10 第 3 孔（PB8）     W37
+  第 4 脚 SDA    → NUCLEO CN10 第 5 孔（PB9）     W38
+
+【7】编码器 E1（右轮）
+  VCC  ← 绿色供电板 5V                        W05
+  GND  → 绿色供电板 GND                       W11
+  A    → NUCLEO CN10 第 4 孔（PC6）            W29
+  B    → NUCLEO CN10 第 19 孔（PC7）           W30
+
+【8】编码器 E2（左轮）
+  VCC  ← 绿色供电板 5V                        W06
+  GND  → 绿色供电板 GND                       W12
+  A    → NUCLEO CN7 第 17 孔（PA15）           W31
+  B    → NUCLEO CN10 第 31 孔（PB3）           W32
+
+【9】旋钮模块（3 针）
+  VCC  ← NUCLEO CN7 第 16 孔（+3V3）           W20
+  OUT  → NUCLEO CN7 第 28 孔（PA0）            W39
+  GND  → 绿色供电板 GND                       W16
+
+【10】急停按钮（常开）
+  A  → NUCLEO CN7 第 30 孔（PA1）              W40
+  B  → 绿色供电板 GND                         W17
+
+【11】不接线的
+  板载 B1（PC13）      用户按键，无外接线
+  ST-LINK USB（CN1）   调试/烧录，COM12，USART2 PA2
+  BOOT0                平时不接
+
+
+第三节  全量线号表（点数量用，共 41 根）
+
+线号  起点                          终点                          说明
+W01   原车电池输出插头              绿色供电板电池输入            电源进
+W02   绿色供电板电机输出            驱动板 VM                     电机电源
+W03   绿色供电板 5V                 NUCLEO CN7-6（E5V）           主板供电
+W04   绿色供电板 5V                 C1 第 1 脚（VIN）             雷达供电
+W05   绿色供电板 5V                 编码器 E1 VCC                 右编码器供电
+W06   绿色供电板 5V                 编码器 E2 VCC                 左编码器供电
+W07   绿色供电板 GND                驱动板 GND                    功率地
+W08   绿色供电板 GND                NUCLEO CN7-8                  信号地
+W09   绿色供电板 GND                NUCLEO CN7-19                 信号地
+W10   绿色供电板 GND                C1 第 4 脚（GND）             雷达地
+W11   绿色供电板 GND                编码器 E1 GND                 右编码器地
+W12   绿色供电板 GND                编码器 E2 GND                 左编码器地
+W13   绿色供电板 GND                HC-04 GND                     蓝牙地
+W14   绿色供电板 GND                MPU6500 GND                   IMU 地
+W15   绿色供电板 GND                OLED GND                      屏地
+W16   绿色供电板 GND                旋钮 GND                      旋钮地
+W17   绿色供电板 GND                急停按钮 B                    按键地
+W18   NUCLEO CN7-16（+3V3）         MPU6500 VCC                   IMU 供电
+W19   NUCLEO CN6-4（+3V3）          OLED VCC                      屏供电
+W20   NUCLEO CN7-16（+3V3）         旋钮 VCC                      旋钮供电
+W21   NUCLEO CN10-17（PB6）         驱动板 AIN1                   右轮 PWM
+W22   NUCLEO CN7-21（PB7）          驱动板 AIN2                   右轮方向
+W23   驱动板 AOUT1                   右电机 M+                     右电机
+W24   驱动板 AOUT2                   右电机 M−                     右电机
+W25   NUCLEO CN10-13（PA6）         驱动板 BIN1                   左轮 PWM
+W26   NUCLEO CN10-29（PB5）         驱动板 BIN2                   左轮方向
+W27   驱动板 BOUT1                   左电机 M+                     左电机
+W28   驱动板 BOUT2                   左电机 M−                     左电机
+W29   编码器 E1A                    NUCLEO CN10-4（PC6）          右编码器 A
+W30   编码器 E1B                    NUCLEO CN10-19（PC7）         右编码器 B
+W31   编码器 E2A                    NUCLEO CN7-17（PA15）         左编码器 A
+W32   编码器 E2B                    NUCLEO CN10-31（PB3）         左编码器 B
+W33   NUCLEO CN10-21（PA9）         C1 第 3 脚（RX）              主板发雷达
+W34   C1 第 2 脚（TX）              NUCLEO CN10-33（PA10）        雷达发主板
+W35   HC-04 TXD                    NUCLEO CN7-2（PC11）          蓝牙发主板
+W36   NUCLEO CN10-25（PB10）        HC-04 RXD                     主板发蓝牙
+W37   NUCLEO CN10-3（PB8）          MPU SCL + OLED SCL             I2C 时钟
+W38   NUCLEO CN10-5（PB9）          MPU SDA + OLED SDA             I2C 数据
+W39   旋钮 OUT                      NUCLEO CN7-28（PA0）           旋钮
+W40   急停 A                        NUCLEO CN7-30（PA1）           急停
+W41   NUCLEO CN1（USB）             电脑                          调试/烧录
+
+
+第四节  最容易接错的 6 个点
+
+1. HC-04：PC11 接 TXD，PB10 接 RXD（不是反过来）。
+2. C1：PA9 接雷达 RX，PA10 接雷达 TX（不是反过来）。
+3. 左轮 BIN1/BIN2，右轮 AIN1/AIN2，不要按左右手猜。
+4. 左轮编码器 E2A/E2B，右轮 E1A/E1B，不要互换。
+5. MPU 和 OLED 的 SCL 都并到 PB8，SDA 都并到 PB9，不要分开成两组。
+6. PA0/PA1 不耐 5V：旋钮只 3.3V，急停只接 GND。
+
+================================================================
